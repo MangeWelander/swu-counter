@@ -1,0 +1,949 @@
+:root {
+  --bg: #090c12;
+  --panel: #111720;
+  --panel-2: #1a2332;
+  --panel-3: #202d3f;
+  --accent: #d1a252;
+  --accent-strong: #ffcc70;
+  --white: #eef3ff;
+  --muted: #8f9bb0;
+  --line: rgba(255, 255, 255, 0.12);
+  --danger: #ff5a5f;
+  --success: #8fe8a3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  background: #000;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.phone-shell {
+  width: 100%;
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
+}
+
+.phone-screen {
+  position: relative;
+  background: #000;
+  border-radius: 0;
+  min-height: 100dvh;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* During a game the screen is exactly the visible viewport, so the page never scrolls. */
+.phone-screen:has(> .game-view:not([hidden])) {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.phone-screen.start-active {
+  background-image: linear-gradient(rgba(0,0,0,0.58), rgba(0,0,0,0.72)), url("BG.jpg");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.game-view {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+.game-view[hidden],
+.start-view[hidden] {
+  display: none;
+}
+
+.game-toolbar {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  min-height: 70px;
+  height: 70px;
+  padding: 0 10px;
+  gap: 0;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.025);
+}
+
+.middle-icon-button {
+  justify-self: center;
+  margin: 0 auto;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  color: var(--accent-strong);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: 0;
+}
+
+.middle-icon-button:hover {
+  background: rgba(255,255,255,0.08);
+  color: var(--white);
+}
+
+/* Toolbar icons are drawn as SVG so they're centred the same on every device's font. */
+.middle-icon-button svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* The d20 has more edges than the other icons, so it's a bit larger with finer lines. */
+.middle-icon-button .d20-icon {
+  width: 26px;
+  height: 26px;
+  stroke-width: 1.5;
+}
+
+.die-roll-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  border-radius: 28px;
+  background: rgba(5, 8, 12, 0.84);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  transition: opacity 380ms ease-in-out;
+  pointer-events: none;
+}
+
+.die-roll-overlay[hidden] {
+  display: none;
+}
+
+.die-roll-overlay.is-visible {
+  opacity: 1;
+}
+
+.base-name-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 8, 12, 0.94);
+  text-align: center;
+}
+
+.base-name-overlay[hidden] {
+  display: none;
+}
+
+.base-name-overlay span {
+  color: var(--white);
+  font-size: clamp(1.6rem, 8vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.tab-base-name {
+  cursor: pointer;
+}
+
+/* One die per player, laid out like the seats and turned to face them. */
+.phone-screen.is-twin .die-roll-overlay {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.die-roll {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+}
+
+.die-roll[data-die-player="1"],
+.phone-screen.is-twin .die-roll[data-die-player="2"] {
+  transform: rotate(180deg);
+}
+
+.phone-screen:not(.is-twin) .die-roll[data-die-player="3"],
+.phone-screen:not(.is-twin) .die-roll[data-die-player="4"] {
+  display: none;
+}
+
+.phone-screen.is-twin .rolling-number {
+  min-width: 0;
+  min-height: 0;
+  font-size: clamp(4rem, 14vmin, 6rem);
+}
+
+.rolling-number {
+  min-width: 150px;
+  min-height: 130px;
+  display: grid;
+  place-items: center;
+  color: var(--white);
+  font-size: 6rem;
+  line-height: 1;
+  font-weight: 900;
+  text-shadow: 0 8px 24px rgba(0,0,0,0.45);
+}
+
+.rolling-number span {
+  display: block;
+}
+
+/* While rolling the die wobbles (each a little out of step); when it lands it settles with a small pop. */
+.die-roll.is-rolling .rolling-number {
+  animation: die-tumble 420ms ease-in-out infinite;
+}
+
+.die-roll:nth-child(2).is-rolling .rolling-number { animation-delay: -110ms; }
+.die-roll:nth-child(3).is-rolling .rolling-number { animation-delay: -220ms; }
+.die-roll:nth-child(4).is-rolling .rolling-number { animation-delay: -330ms; }
+
+.die-roll.is-landed .rolling-number {
+  animation: die-land 450ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes die-tumble {
+  0%, 100% {
+    transform: rotate(-7deg) scale(0.97);
+  }
+  50% {
+    transform: rotate(7deg) scale(1.03);
+  }
+}
+
+@keyframes die-land {
+  0% {
+    transform: scale(0.85);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .die-roll.is-rolling .rolling-number,
+  .die-roll.is-landed .rolling-number {
+    animation: none;
+  }
+}
+
+.die-roll-label {
+  color: var(--accent-strong);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.start-view {
+  min-height: 610px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px 8px;
+}
+
+.base-select-view[hidden] {
+  display: none;
+}
+
+.base-select-view {
+  min-height: 100dvh;
+  padding: 16px 8px 24px;
+}
+
+.base-select-header {
+  position: relative;
+  padding: 24px 0 18px;
+}
+
+.base-select-header h1 {
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(2rem, 8vw, 3rem);
+  line-height: 1;
+  text-align: center;
+  letter-spacing: -0.04em;
+}
+
+.setup-back {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--accent-strong);
+  font-size: 1rem;
+  padding: 4px 0;
+}
+
+.setup-back span {
+  margin-left: 3px;
+}
+
+.setup-player-tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0 -8px 22px;
+  padding: 10px 8px;
+  background: #000;
+}
+
+.setup-player-tab {
+  min-width: 0;
+  padding: 14px 6px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  background: rgba(255,255,255,0.035);
+  color: var(--muted);
+  text-align: center;
+}
+
+.setup-player-tab span,
+.setup-player-tab strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.setup-player-tab span {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.setup-player-tab strong {
+  margin-top: 3px;
+  color: var(--white);
+  font-size: 0.82rem;
+}
+
+.setup-player-tab.is-selected {
+  border-color: var(--accent-strong);
+  background: rgba(255,204,112,0.12);
+  color: var(--accent-strong);
+}
+
+.aspect-section {
+  margin-bottom: 10px;
+}
+
+.aspect-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 18px 4px;
+  color: var(--aspect-color);
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.aspect-section h2 span {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+}
+
+.aspect-section h2 span img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.aspect-chevron {
+  margin-left: auto;
+  width: auto !important;
+  height: auto !important;
+  font-size: 1.1rem !important;
+  color: var(--muted);
+  transform: rotate(90deg);
+  transition: transform 220ms ease;
+}
+
+.aspect-section.is-open .aspect-chevron {
+  transform: rotate(-90deg);
+  color: var(--aspect-color);
+}
+
+.base-card-grid {
+  display: none;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px 0 4px;
+}
+
+.aspect-section.is-open .base-card-grid {
+  display: grid;
+}
+
+.base-choice {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1000 / 716;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  background: rgba(255,255,255,0.04);
+  color: var(--white);
+  text-align: left;
+}
+
+.base-choice img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: rgba(0,0,0,0.28);
+}
+
+.base-choice span {
+  display: none;
+}
+
+.base-choice.is-selected {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 2px rgba(255,204,112,0.2);
+}
+
+.base-info-badge {
+  display: grid !important;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(5, 8, 12, 0.78);
+  color: var(--accent-strong);
+  font-size: 0.72rem;
+  font-weight: 800;
+  font-style: italic;
+  font-family: Georgia, 'Times New Roman', serif;
+  border: 1px solid rgba(255,255,255,0.28);
+}
+
+.base-info-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(5, 8, 12, 0.94);
+}
+
+.base-info-overlay[hidden] {
+  display: none;
+}
+
+.base-info-card {
+  max-width: 320px;
+  text-align: center;
+}
+
+.base-info-card strong {
+  display: block;
+  margin-bottom: 14px;
+  color: var(--accent-strong);
+  font-size: 1.3rem;
+  letter-spacing: -0.02em;
+}
+
+.base-info-card p {
+  margin: 0;
+  color: var(--white);
+  font-size: 1.15rem;
+  line-height: 1.5;
+}
+
+.start-game-button {
+  position: sticky;
+  bottom: 12px;
+  width: 100%;
+  margin-top: 2px;
+  padding: 13px 16px;
+  border: 1px solid rgba(255,204,112,0.65);
+  border-radius: 12px;
+  background: var(--accent-strong);
+  color: #17120b;
+  font-weight: 800;
+}
+
+.start-kicker {
+  margin: 0 0 10px;
+  color: var(--accent-strong);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.start-view h1 {
+  margin: 0;
+  color: var(--white);
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+}
+
+.start-copy {
+  max-width: 280px;
+  margin: 14px 0 28px;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.mode-options {
+  display: grid;
+  gap: 10px;
+}
+
+.mode-button {
+  display: grid;
+  grid-template-columns: 48px 1fr 20px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px 12px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(43,58,78,0.9), rgba(21,29,40,0.96));
+  color: var(--white);
+  text-align: left;
+}
+
+.mode-button--twin {
+  background: linear-gradient(135deg, rgba(89,64,47,0.9), rgba(34,27,28,0.96));
+}
+
+.mode-number {
+  color: var(--accent-strong);
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+
+.mode-button strong,
+.mode-button small {
+  display: block;
+}
+
+.mode-button strong {
+  font-size: 1rem;
+}
+
+.mode-button small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.mode-arrow {
+  color: var(--accent-strong);
+  font-size: 1.5rem;
+  text-align: right;
+}
+
+/* ---------- Game view: shared ---------- */
+
+.player-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+
+.base-hero {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.base-art {
+  position: relative;
+}
+
+.base-art,
+.base-art img {
+  height: 100%;
+  min-height: 0;
+}
+
+.base-art img {
+  width: 100%;
+  display: block;
+  object-fit: contain;
+  object-position: center top;
+}
+
+.base-trackers {
+  z-index: 3;
+  pointer-events: none;
+}
+
+.base-trackers img {
+  display: block;
+  object-fit: contain;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: opacity 160ms ease;
+}
+
+.base-trackers .is-inactive {
+  opacity: 0.3;
+}
+
+.base-trackers .is-hidden {
+  display: none;
+}
+
+.top-controls {
+  position: relative;
+  z-index: 2;
+}
+
+.health-display {
+  text-align: center;
+}
+
+.health-display strong {
+  display: block;
+  font-weight: 800;
+  color: var(--white);
+}
+
+.circle-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.24);
+  background: rgba(255,255,255,0.04);
+  color: var(--white);
+  font-size: 2.2rem;
+  font-weight: 700;
+  font-family: Arial, sans-serif;
+  line-height: 0;
+  text-align: center;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+
+/* ---------- Two players: stacked, top panel faces the far side ---------- */
+
+.phone-screen:not(.is-twin) .game-view {
+  gap: 8px;
+}
+
+.phone-screen:not(.is-twin) .player-panel {
+  flex: 1 1 0;
+  height: 0;
+  padding: 12px 14px 14px;
+  gap: 10px;
+}
+
+.phone-screen:not(.is-twin) .player-panel-twin-bottom {
+  display: none;
+}
+
+.phone-screen:not(.is-twin) .player-panel-top {
+  flex-direction: column-reverse;
+  transform: rotate(180deg);
+}
+
+.phone-screen:not(.is-twin) .player-panel-bottom,
+.phone-screen:not(.is-twin) .player-panel-bottom > * {
+  transform: rotate(180deg);
+}
+
+.phone-screen:not(.is-twin) .base-hero {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.phone-screen:not(.is-twin) .base-hero::after {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(7,10,15,0) 0%, rgba(7,10,15,0.2) 38%, rgba(7,10,15,0.8) 72%, rgba(7,10,15,0.98) 100%);
+  content: '';
+  pointer-events: none;
+}
+
+.phone-screen:not(.is-twin) .base-art img {
+  position: relative;
+  z-index: 1;
+  opacity: 0.9;
+  filter: brightness(0.9) saturate(0.95);
+}
+
+.phone-screen:not(.is-twin) .base-trackers {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  left: 5px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  transform: translateY(calc(-50% - 40px));
+}
+
+.phone-screen:not(.is-twin) .player-panel-top .base-trackers {
+  flex-direction: row-reverse;
+}
+
+.phone-screen:not(.is-twin) .base-trackers img {
+  width: 100px;
+  height: 100px;
+}
+
+/* Plan and Blast are Twin Suns only. */
+.phone-screen:not(.is-twin) .plan-token,
+.phone-screen:not(.is-twin) .blast-token {
+  display: none;
+}
+
+.phone-screen:not(.is-twin) .top-controls {
+  width: 100%;
+}
+
+.phone-screen:not(.is-twin) .player-panel-top .top-controls {
+  transform: translateY(-80px);
+}
+
+.phone-screen:not(.is-twin) .player-panel-bottom .top-controls {
+  transform: rotate(180deg) translateY(-80px);
+}
+
+.phone-screen:not(.is-twin) .top-controls .circle-btn {
+  position: absolute;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  transform: translateY(-50%);
+}
+
+.phone-screen:not(.is-twin) .top-controls .circle-btn[data-change="-1"] {
+  left: 20px;
+}
+
+.phone-screen:not(.is-twin) .top-controls .circle-btn[data-change="1"] {
+  right: 20px;
+}
+
+.phone-screen:not(.is-twin) .health-display {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 102px;
+  transform: translate(-50%, -50%);
+}
+
+.phone-screen:not(.is-twin) .health-display strong {
+  font-size: 7rem;
+  line-height: 0.82;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Twin Suns: 2×2 around the toolbar, seats 1–2 face the far side ---------- */
+
+.phone-screen.is-twin .game-view {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) 70px minmax(0, 1fr);
+  grid-template-areas:
+    "p1 p2"
+    "toolbar toolbar"
+    "p3 p4";
+}
+
+/* Faint divider between the left and right seats, above and below the toolbar. */
+.phone-screen.is-twin .game-view::before,
+.phone-screen.is-twin .game-view::after {
+  position: absolute;
+  left: 50%;
+  width: 1px;
+  height: calc((100% - 94px) / 2);
+  content: '';
+  pointer-events: none;
+}
+
+.phone-screen.is-twin .game-view::before {
+  top: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.1) 100%);
+}
+
+.phone-screen.is-twin .game-view::after {
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 100%);
+}
+
+.phone-screen.is-twin .game-toolbar { grid-area: toolbar; }
+.phone-screen.is-twin #player-1 { grid-area: p1; --seat-color: #5ea9ff; }
+.phone-screen.is-twin #player-2 { grid-area: p2; --seat-color: #ff6b6b; }
+.phone-screen.is-twin #player-3 { grid-area: p3; --seat-color: #8fe8a3; }
+.phone-screen.is-twin #player-4 { grid-area: p4; --seat-color: #d1a252; }
+
+.phone-screen.is-twin #player-1,
+.phone-screen.is-twin #player-2 {
+  transform: rotate(180deg);
+}
+
+/* Each seat, read from the player's side: base art, trackers, health.
+   Bottom padding is the player's edge of the phone (seats 1–2 are rotated).
+   Sizes scale with the screen (vmin) between phone and tablet limits. */
+.phone-screen.is-twin .player-panel {
+  --twin-btn: clamp(32px, 7vmin, 52px);
+  --tok: clamp(60px, 13vmin, 110px);
+  --tok-gap: 8px;
+  gap: 4px;
+  padding: 0 8px 28px;
+}
+
+/* Seat colour along the player's edge. */
+.phone-screen.is-twin .player-panel::after {
+  position: absolute;
+  right: 24px;
+  bottom: 10px;
+  left: 24px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--seat-color);
+  opacity: 0.7;
+  content: '';
+}
+
+/* The hero is a size container so the art can be fitted to the space left after the tokens. */
+.phone-screen.is-twin .base-hero {
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Art box matches the image (≈1.4:1), so the info badge sits on the card's corner. */
+.phone-screen.is-twin .base-art {
+  flex: none;
+  align-self: center;
+  width: min(100cqw, (100cqh - 2 * var(--tok) - var(--tok-gap) - 10px) * 1.4);
+  height: auto;
+}
+
+.phone-screen.is-twin .base-art img {
+  height: auto;
+}
+
+.phone-screen.is-twin .base-trackers {
+  display: grid;
+  grid-template-columns: repeat(2, var(--tok));
+  justify-content: center;
+  gap: var(--tok-gap) 12px;
+}
+
+.phone-screen.is-twin .base-trackers img {
+  width: var(--tok);
+  height: var(--tok);
+}
+
+.phone-screen.is-twin .base-trackers .is-inactive {
+  opacity: 0.22;
+}
+
+.phone-screen.is-twin .top-controls {
+  display: grid;
+  grid-template-columns: var(--twin-btn) 1fr var(--twin-btn);
+  align-items: center;
+  gap: 4px;
+}
+
+.phone-screen.is-twin .circle-btn {
+  width: var(--twin-btn);
+  height: var(--twin-btn);
+  border-color: rgba(255,255,255,0.14);
+  font-size: 1.6rem;
+}
+
+.phone-screen.is-twin .health-display strong {
+  font-size: clamp(3.4rem, 9vmin, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.08em;
+}
+
+/* Short phones: tighten tokens so the base art keeps some room. */
+@media (max-height: 760px) {
+  .phone-screen.is-twin .player-panel {
+    --tok: 50px;
+    --tok-gap: 4px;
+  }
+
+  .phone-screen.is-twin .health-display strong {
+    font-size: 3rem;
+  }
+}
+
+/* Phone on its side: no room for art, so show one row of small tokens. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .phone-screen.is-twin .player-panel {
+    --tok: 40px;
+    padding-bottom: 20px;
+  }
+
+  .phone-screen.is-twin .base-art {
+    display: none;
+  }
+
+  .phone-screen.is-twin .base-trackers {
+    grid-template-columns: repeat(4, var(--tok));
+  }
+}

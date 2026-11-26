@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>SWU Counter</title>
+    <link rel="stylesheet" href="styles.css?v=15" />
+  </head>
+  <body>
+    <div class="phone-shell">
+      <div class="phone-screen start-active">
+        <section id="start-view" class="start-view" aria-labelledby="start-title">
+          <p class="start-kicker">Star Wars Unlimited</p>
+          <h1 id="start-title">Choose your game</h1>
+          <p class="start-copy">Set up the table for a classic duel or a four-player Twin Suns match.</p>
+          <div class="mode-options">
+            <button class="mode-button" data-mode="two-player">
+              <span class="mode-number">02</span>
+              <span>
+                <strong>Two Players</strong>
+                <small>Head-to-head match</small>
+              </span>
+              <span class="mode-arrow">›</span>
+            </button>
+            <button class="mode-button mode-button--twin" data-mode="twin-suns">
+              <span class="mode-number">04</span>
+              <span>
+                <strong>Twin Suns</strong>
+                <small>Four-player free-for-all</small>
+              </span>
+              <span class="mode-arrow">›</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="base-select-view" class="base-select-view" hidden aria-labelledby="base-select-title">
+          <div class="base-select-header">
+            <button id="back-to-modes" class="setup-back" aria-label="Back to game modes">← <span>Back</span></button>
+            <h1 id="base-select-title">Select Bases</h1>
+          </div>
+          <div id="setup-player-tabs" class="setup-player-tabs" role="tablist" aria-label="Choose player to assign a base"></div>
+          <div id="base-categories" class="base-categories"></div>
+          <button id="start-game" class="start-game-button" type="button">Start game</button>
+        </section>
+
+        <div id="base-name-overlay" class="base-name-overlay" hidden aria-live="polite">
+          <span id="base-name-overlay-text"></span>
+        </div>
+
+        <div id="base-info-overlay" class="base-info-overlay" hidden aria-live="polite">
+          <div class="base-info-card">
+            <strong id="base-info-overlay-name"></strong>
+            <p id="base-info-overlay-text"></p>
+          </div>
+        </div>
+
+        <div id="game-view" class="game-view" hidden>
+          <div class="player-panel player-panel-top" id="player-1" aria-label="Player One">
+            <div class="base-hero">
+              <div id="base-art-1" class="base-art" aria-live="polite"></div>
+              <div class="base-trackers" aria-label="Player one trackers">
+                <img class="plan-token is-inactive" data-plan-player="1" src="Plan_icon.png" alt="Player one Plan token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="blast-token is-inactive" data-blast-player="1" src="Blast_icon.png" alt="Player one Blast token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="initiative-token" data-initiative-player="1" src="init_active.png" alt="Player one initiative tracker" role="button" tabindex="0" aria-pressed="true" />
+                <img class="epic-token is-inactive" data-epic-player="1" src="Epic_icon.png" alt="Player one epic action tracker" role="button" tabindex="0" aria-pressed="false" />
+                <img class="force-token is-hidden is-inactive" data-force-player="1" src="Force_icon.png" alt="Player one Force token" role="button" tabindex="0" aria-pressed="false" />
+              </div>
+            </div>
+
+            <div class="top-controls">
+              <button class="circle-btn small" data-player="1" data-change="-1" aria-label="Reduce health by one">−</button>
+              <div class="health-display">
+                <strong id="health-value-1">30</strong>
+              </div>
+              <button class="circle-btn small" data-player="1" data-change="1" aria-label="Increase health by one">+</button>
+            </div>
+          </div>
+
+          <div class="game-toolbar" aria-label="Game controls">
+            <button id="back-to-start" class="middle-icon-button" type="button" aria-label="Home: back to game selection">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5M6 9v10.5h4.5v-6h3v6H18V9" /></svg>
+            </button>
+            <button id="roll-die" class="middle-icon-button d20-button" type="button" aria-label="Roll a twenty-sided die">
+              <svg class="d20-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7z" /><path d="M12 7.5l4.75 8.25h-9.5z" /><path d="M12 7.5L3.34 7M12 7.5L20.66 7M7.25 15.75L3.34 7M7.25 15.75L3.34 17M7.25 15.75L12 22M16.75 15.75L20.66 7M16.75 15.75L20.66 17M16.75 15.75L12 22" /></svg>
+            </button>
+            <button id="reset-health" class="middle-icon-button reset-health-button" type="button" aria-label="Reset player health">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65M20 4v5h-5" /></svg>
+            </button>
+            <button id="edit-bases" class="middle-icon-button edit-bases-button" type="button" aria-label="Edit bases">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19h4L19.5 8.5a2.1 2.1 0 0 0-3-3L6 16v3zM14.5 7.5l3 3" /></svg>
+            </button>
+          </div>
+
+          <div id="die-roll-overlay" class="die-roll-overlay" hidden aria-live="polite">
+            <div class="die-roll" data-die-player="1">
+              <div class="rolling-number"><span class="die-result">20</span></div>
+              <span class="die-roll-label">Rolling d20</span>
+            </div>
+            <div class="die-roll" data-die-player="2">
+              <div class="rolling-number"><span class="die-result">20</span></div>
+              <span class="die-roll-label">Rolling d20</span>
+            </div>
+            <div class="die-roll" data-die-player="3">
+              <div class="rolling-number"><span class="die-result">20</span></div>
+              <span class="die-roll-label">Rolling d20</span>
+            </div>
+            <div class="die-roll" data-die-player="4">
+              <div class="rolling-number"><span class="die-result">20</span></div>
+              <span class="die-roll-label">Rolling d20</span>
+            </div>
+          </div>
+
+          <div class="player-panel player-panel-bottom" id="player-2" aria-label="Player Two">
+            <div class="base-hero">
+              <div id="base-art-2" class="base-art" aria-live="polite"></div>
+              <div class="base-trackers" aria-label="Player two trackers">
+                <img class="plan-token is-inactive" data-plan-player="2" src="Plan_icon.png" alt="Player two Plan token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="blast-token is-inactive" data-blast-player="2" src="Blast_icon.png" alt="Player two Blast token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="initiative-token" data-initiative-player="2" src="init_active.png" alt="Player two initiative tracker" role="button" tabindex="0" aria-pressed="false" />
+                <img class="epic-token is-inactive" data-epic-player="2" src="Epic_icon.png" alt="Player two epic action tracker" role="button" tabindex="0" aria-pressed="false" />
+                <img class="force-token is-hidden is-inactive" data-force-player="2" src="Force_icon.png" alt="Player two Force token" role="button" tabindex="0" aria-pressed="false" />
+              </div>
+            </div>
+
+            <div class="top-controls">
+              <button class="circle-btn small" data-player="2" data-change="-1" aria-label="Reduce health by one">−</button>
+              <div class="health-display">
+                <strong id="health-value-2">30</strong>
+              </div>
+              <button class="circle-btn small" data-player="2" data-change="1" aria-label="Increase health by one">+</button>
+            </div>
+          </div>
+
+          <div class="player-panel player-panel-twin-bottom" id="player-3" aria-label="Player Three">
+            <div class="base-hero">
+              <div id="base-art-3" class="base-art" aria-live="polite"></div>
+              <div class="base-trackers" aria-label="Player three trackers">
+                <img class="plan-token is-inactive" data-plan-player="3" src="Plan_icon.png" alt="Player three Plan token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="blast-token is-inactive" data-blast-player="3" src="Blast_icon.png" alt="Player three Blast token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="initiative-token" data-initiative-player="3" src="init_active.png" alt="Player three initiative tracker" role="button" tabindex="0" aria-pressed="false" />
+                <img class="epic-token is-inactive" data-epic-player="3" src="Epic_icon.png" alt="Player three epic action tracker" role="button" tabindex="0" aria-pressed="false" />
+                <img class="force-token is-hidden is-inactive" data-force-player="3" src="Force_icon.png" alt="Player three Force token" role="button" tabindex="0" aria-pressed="false" />
+              </div>
+            </div>
+
+            <div class="top-controls">
+              <button class="circle-btn small" data-player="3" data-change="-1" aria-label="Reduce health by one">−</button>
+              <div class="health-display">
+                <strong id="health-value-3">30</strong>
+              </div>
+              <button class="circle-btn small" data-player="3" data-change="1" aria-label="Increase health by one">+</button>
+            </div>
+          </div>
+
+          <div class="player-panel player-panel-twin-bottom" id="player-4" aria-label="Player Four">
+            <div class="base-hero">
+              <div id="base-art-4" class="base-art" aria-live="polite"></div>
+              <div class="base-trackers" aria-label="Player four trackers">
+                <img class="plan-token is-inactive" data-plan-player="4" src="Plan_icon.png" alt="Player four Plan token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="blast-token is-inactive" data-blast-player="4" src="Blast_icon.png" alt="Player four Blast token" role="button" tabindex="0" aria-pressed="false" />
+                <img class="initiative-token" data-initiative-player="4" src="init_active.png" alt="Player four initiative tracker" role="button" tabindex="0" aria-pressed="false" />
+                <img class="epic-token is-inactive" data-epic-player="4" src="Epic_icon.png" alt="Player four epic action tracker" role="button" tabindex="0" aria-pressed="false" />
+                <img class="force-token is-hidden is-inactive" data-force-player="4" src="Force_icon.png" alt="Player four Force token" role="button" tabindex="0" aria-pressed="false" />
+              </div>
+            </div>
+
+            <div class="top-controls">
+              <button class="circle-btn small" data-player="4" data-change="-1" aria-label="Reduce health by one">−</button>
+              <div class="health-display">
+                <strong id="health-value-4">30</strong>
+              </div>
+              <button class="circle-btn small" data-player="4" data-change="1" aria-label="Increase health by one">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="script.js?v=15"></script>
+  </body>
+</html>
